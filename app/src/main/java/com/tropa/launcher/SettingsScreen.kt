@@ -1218,8 +1218,8 @@ fun SettingsScreen(
                             Slider(
                                 value = clockFontSize.toFloat(),
                                 onValueChange = { viewModel.setClockFontSize(it.toInt()) },
-                                valueRange = 24f..72f,
-                                steps = 6
+                                valueRange = 24f..120f,
+                                steps = 11
                             )
                         }
 
@@ -1328,8 +1328,8 @@ fun SettingsScreen(
                             Slider(
                                 value = dateFontSize.toFloat(),
                                 onValueChange = { viewModel.setDateFontSize(it.toInt()) },
-                                valueRange = 12f..32f,
-                                steps = 5
+                                valueRange = 12f..64f,
+                                steps = 12
                             )
                         }
 

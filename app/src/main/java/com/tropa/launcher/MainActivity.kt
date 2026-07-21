@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.provider.AlarmClock
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -250,7 +251,9 @@ class MainActivity : ComponentActivity() {
                                                 clockColorHex = clockColorHexState,
                                                 dateFontSize = dateFontSizeState,
                                                 dateFontName = dateFontNameState,
-                                                dateColorHex = dateColorHexState
+                                                dateColorHex = dateColorHexState,
+                                                onClockClick = { openClockApp() },
+                                                onDateClick = { openCalendarApp() }
                                             )
 
                                             Spacer(modifier = Modifier.height(24.dp))
@@ -305,6 +308,49 @@ class MainActivity : ComponentActivity() {
             }
         } catch (e: Exception) {
             Toast.makeText(this, "Error al lanzar la aplicación: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openClockApp() {
+        try {
+            val intent = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            if (intent.resolveActivity(packageManager) != null) {
+                startActivity(intent)
+            } else {
+                val deskClockIntent = Intent(Intent.ACTION_MAIN).apply {
+                    addCategory("android.intent.category.DESK_CLOCK")
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                if (deskClockIntent.resolveActivity(packageManager) != null) {
+                    startActivity(deskClockIntent)
+                } else {
+                    Toast.makeText(this, "No se encontró la aplicación de reloj", Toast.LENGTH_SHORT).show()
+                }
+            }
+        } catch (e: Exception) {
+            Toast.makeText(this, "Error al abrir el reloj", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun openCalendarApp() {
+        try {
+            val intent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_APP_CALENDAR)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            if (intent.resolveActivity(packageManager) != null) {
+                startActivity(intent)
+            } else {
+                val calendarUri = Uri.parse("content://com.android.calendar/time/${System.currentTimeMillis()}")
+                val fallbackIntent = Intent(Intent.ACTION_VIEW, calendarUri).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                startActivity(fallbackIntent)
+            }
+        } catch (e: Exception) {
+            Toast.makeText(this, "Error al abrir el calendario", Toast.LENGTH_SHORT).show()
         }
     }
 }

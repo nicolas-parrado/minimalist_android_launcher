@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -55,6 +56,8 @@ fun LiveClockComponent(
     dateFontSize: Int,
     dateFontName: String,
     dateColorHex: String,
+    onClockClick: (() -> Unit)? = null,
+    onDateClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val clockFontFamily = when (clockFontName) {
@@ -100,7 +103,8 @@ fun LiveClockComponent(
             fontFamily = clockFontFamily,
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
             lineHeight = (clockFontSize * 1.15).sp,
-            color = clockTextColor
+            color = clockTextColor,
+            modifier = if (onClockClick != null) Modifier.clickable { onClockClick() } else Modifier
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
@@ -108,7 +112,8 @@ fun LiveClockComponent(
             fontSize = dateFontSize.sp,
             fontFamily = dateFontFamily,
             lineHeight = (dateFontSize * 1.15).sp,
-            color = dateTextColor
+            color = dateTextColor,
+            modifier = if (onDateClick != null) Modifier.clickable { onDateClick() } else Modifier
         )
     }
 }
