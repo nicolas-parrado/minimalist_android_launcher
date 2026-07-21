@@ -312,46 +312,102 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openClockApp() {
+        val clockPackageNames = listOf(
+            "com.sec.android.app.clockpackage",
+            "com.google.android.deskclock",
+            "com.android.deskclock",
+            "com.coloros.alarmclock",
+            "com.oneplus.deskclock"
+        )
+
+        // 1. Intent Estándar ACTION_SHOW_ALARMS
         try {
-            val intent = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
+            val alarmIntent = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
-            if (intent.resolveActivity(packageManager) != null) {
-                startActivity(intent)
-            } else {
-                val deskClockIntent = Intent(Intent.ACTION_MAIN).apply {
-                    addCategory("android.intent.category.DESK_CLOCK")
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                if (deskClockIntent.resolveActivity(packageManager) != null) {
-                    startActivity(deskClockIntent)
-                } else {
-                    Toast.makeText(this, "No se encontró la aplicación de reloj", Toast.LENGTH_SHORT).show()
-                }
+            if (alarmIntent.resolveActivity(packageManager) != null) {
+                startActivity(alarmIntent)
+                return
             }
         } catch (e: Exception) {
-            Toast.makeText(this, "Error al abrir el reloj", Toast.LENGTH_SHORT).show()
+            // Continuar con los fallbacks
         }
+
+        // 2. Intent CATEGORY_DESK_CLOCK
+        try {
+            val deskClockIntent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory("android.intent.category.DESK_CLOCK")
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            if (deskClockIntent.resolveActivity(packageManager) != null) {
+                startActivity(deskClockIntent)
+                return
+            }
+        } catch (e: Exception) {
+            // Continuar con los fallbacks
+        }
+
+        // 3. Fallback directo por paquete conocido
+        for (pkg in clockPackageNames) {
+            val launchIntent = packageManager.getLaunchIntentForPackage(pkg)
+            if (launchIntent != null) {
+                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(launchIntent)
+                return
+            }
+        }
+
+        Toast.makeText(this, "No se encontró la aplicación de reloj", Toast.LENGTH_SHORT).show()
     }
 
     private fun openCalendarApp() {
+        val calendarPackageNames = listOf(
+            "com.google.android.calendar",
+            "com.samsung.android.calendar",
+            "com.android.calendar",
+            "com.coloros.calendar",
+            "com.oneplus.calendar"
+        )
+
+        // 1. Intent CATEGORY_APP_CALENDAR
         try {
-            val intent = Intent(Intent.ACTION_MAIN).apply {
+            val calendarIntent = Intent(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_APP_CALENDAR)
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
-            if (intent.resolveActivity(packageManager) != null) {
-                startActivity(intent)
-            } else {
-                val calendarUri = Uri.parse("content://com.android.calendar/time/${System.currentTimeMillis()}")
-                val fallbackIntent = Intent(Intent.ACTION_VIEW, calendarUri).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                }
-                startActivity(fallbackIntent)
+            if (calendarIntent.resolveActivity(packageManager) != null) {
+                startActivity(calendarIntent)
+                return
             }
         } catch (e: Exception) {
-            Toast.makeText(this, "Error al abrir el calendario", Toast.LENGTH_SHORT).show()
+            // Continuar con los fallbacks
         }
+
+        // 2. Intent por URI content://
+        try {
+            val calendarUri = Uri.parse("content://com.android.calendar/time/${System.currentTimeMillis()}")
+            val uriIntent = Intent(Intent.ACTION_VIEW, calendarUri).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            if (uriIntent.resolveActivity(packageManager) != null) {
+                startActivity(uriIntent)
+                return
+            }
+        } catch (e: Exception) {
+            // Continuar con los fallbacks
+        }
+
+        // 3. Fallback por paquete conocido
+        for (pkg in calendarPackageNames) {
+            val launchIntent = packageManager.getLaunchIntentForPackage(pkg)
+            if (launchIntent != null) {
+                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(launchIntent)
+                return
+            }
+        }
+
+        Toast.makeText(this, "No se encontró la aplicación de calendario", Toast.LENGTH_SHORT).show()
     }
 }
 

@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Permiso para consultar todas las apps en el dispositivo (Requerido para Android 11+) -->
+    <!-- Permisos requeridos para reloj, notificaciones y paquetes -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     
     <!-- Permiso opcional pero recomendado para el listener de notificaciones -->
